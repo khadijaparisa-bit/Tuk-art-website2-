@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tuk Art Academy</title>
+  
+  <!-- Tailwind CSS (for structural layout utilities) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- ======================================================= -->
+  <!-- 📁 style.css (Extract this block to style.css)        -->
+  <!-- ======================================================= -->
+  <style>
+    /* Base Variables & Resets */
+    :root {
+      --primary-blue: #5B8FB9;
+      --primary-hover: #467A9E;
+      --bg-beige: #FDFBF7;
+      --bg-blue-light: #F0F5F9;
+      --text-main: #1e293b; /* slate-800 */
+      --text-muted: #64748b; /* slate-500 */
+    }
+
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text-main);
+      background-color: white;
+    }
+
+    /* Page Navigation Logic */
+    .page-section {
+      display: none;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+    }
+    
+    .page-section.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Navbar Styles */
+    #navbar {
+      transition: background-color 0.3s, padding 0.3s, box-shadow 0.3s;
+    }
+    #navbar.scrolled {
+      background-color: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      padding-top: 0.75rem;
+      padding-bottom: 0.75rem;
+    }
+
+    .nav-link {
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #475569;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .nav-link:hover {
+      color: var(--primary-blue);
+      background-color: #f8fafc;
+    }
+    .nav-link.active {
+      background-color: var(--bg-blue-light);
+      color: var(--primary-blue);
+    }
+
+    /* Buttons */
+    .btn-primary {
+      background-color: var(--primary-blue);
+      color: white;
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.75rem;
+      font-weight: bold;
+      transition: all 0.3s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      cursor: pointer;
+    }
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 6px -1px rgba(91, 143, 185, 0.3);
+    }
+    
+    .btn-secondary {
+      background-color: var(--bg-beige);
+      color: #334155;
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.75rem;
+      font-weight: bold;
+      border: 1px solid #e2e8f0;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+    .btn-secondary:hover {
+      background-color: #f1f5f9;
+      transform: translateY(-2px);
+    }
+
+    /* Section Headings */
+    .section-title {
+      font-size: 2.25rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      letter-spacing: -0.025em;
+    }
+    .section-subtitle {
+      font-size: 1.125rem;
+      color: var(--text-muted);
+      max-width: 42rem;
+      margin: 0 auto;
+    }
+    .title-underline {
+      width: 6rem;
+      height: 0.25rem;
+      background-color: var(--primary-blue);
+      margin: 1.5rem auto 0;
+      border-radius: 9999px;
+      opacity: 0.5;
+    }
+
+    /* Cards */
+    .course-card, .testimonial-card {
+      background-color: white;
+      padding: 2rem;
+      border-radius: 1rem;
+      box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+      border: 1px solid #f1f5f9;
+      transition: all 0.3s;
+    }
+    .course-card:hover {
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+      transform: translateY(-4px);
+    }
+
+    /* Gallery */
+    .gallery-filter-btn {
+      padding: 0.5rem 1.5rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.2s;
+      background-color: var(--bg-blue-light);
+      color: #475569;
+      cursor: pointer;
+    }
+    .gallery-filter-btn:hover { background-color: #e2e8f0; }
+    .gallery-filter-btn.active {
+      background-color: var(--primary-blue);
+      color: white;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Utilities */
+    .hidden { display: none !important; }
+    .spinner { animation: spin 1s linear infinite; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body class="selection:bg-[#5B8FB9] selection:text-white flex flex-col min-h-screen">
+
+  <!-- ======================================================= -->
+  <!-- 📁 index.html (Main HTML Structure)                     -->
+  <!-- ======================================================= -->
+
+  <!-- Navbar -->
+  <nav id="navbar" class="fixed w-full z-50 py-5 bg-transparent">
+    <div class="container mx-auto px-6 flex justify-between items-center">
+      <!-- Logo -->
+      <div class="flex items-center gap-2 cursor-pointer group" onclick="navigate('home')">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#5B8FB9] to-[#8FAADC] flex items-center justify-center text-white transform transition-transform group-hover:rotate-12">
+          <i data-lucide="palette" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-xl leading-none text-slate-800 tracking-tight">Tuk Art</h1>
+          <p class="text-[10px] uppercase font-bold tracking-widest text-[#5B8FB9]">Academy</p>
+        </div>
+      </div>
+
+      <!-- Desktop Nav -->
+      <div class="hidden md:flex items-center space-x-1 lg:space-x-2" id="desktop-nav">
+        <!-- Links injected by JS -->
+      </div>
+
+      <!-- Mobile Menu Toggle -->
+      <button id="mobile-menu-btn" class="md:hidden p-2 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
+        <i data-lucide="menu" class="w-6 h-6" id="menu-icon"></i>
+      </button>
+    </div>
+
+    <!-- Mobile Nav Dropdown -->
+    <div id="mobile-menu" class="hidden absolute top-full left-0 w-full bg-white shadow-xl border-t border-slate-100 flex-col">
+      <!-- Links injected by JS -->
+    </div>
+  </nav>
+
+  <!-- Main Content Area -->
+  <main class="flex-grow flex flex-col">
+    
+    <!-- PAGE: HOME -->
+    <section id="page-home" class="page-section active">
+      <!-- Hero Section -->
+      <div class="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden bg-[#FDFBF7]">
+        <div class="container mx-auto px-6 relative z-10 text-center">
+          <span class="inline-block py-1 px-3 rounded-full bg-blue-50 text-[#5B8FB9] text-sm font-semibold tracking-wider mb-6 border border-blue-100">
+            EST. 2010 • FOUNDED BY TARIQ UMAR KHAN
+          </span>
+          <h1 class="text-5xl md:text-7xl font-extrabold text-slate-800 tracking-tight mb-8 leading-tight">
+            Unleash Your <br class="hidden md:block"/>
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#5B8FB9] to-[#8FAADC]">Creativity</span>
+          </h1>
+          <p class="text-xl text-slate-500 max-w-2xl mx-auto mb-10">
+            Explore your artistic potential through expert guidance, a structured curriculum, and a truly inspiring environment.
+          </p>
+          <div class="flex flex-col sm:flex-row justify-center gap-4">
+            <button onclick="navigate('admissions')" class="btn-primary">Enroll Now</button>
+            <button onclick="navigate('courses')" class="btn-secondary">View Courses</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Popular Courses Preview -->
+      <div class="py-20 bg-[#F0F5F9]">
+        <div class="container mx-auto px-6">
+          <div class="text-center mb-12">
+            <h2 class="section-title">Popular Programs</h2>
+            <p class="section-subtitle">Discover our most sought-after courses.</p>
+            <div class="title-underline"></div>
+          </div>
+          <div id="home-courses-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+            <!-- Injected by JS -->
+          </div>
+          <div class="text-center">
+            <button onclick="navigate('courses')" class="btn-primary">
+              Explore All Courses <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Testimonials -->
+      <div class="py-20 bg-white">
+        <div class="container mx-auto px-6">
+          <div class="text-center mb-12">
+            <h2 class="section-title">What Our Students Say</h2>
+            <div class="title-underline"></div>
+          </div>
+          <div id="testimonials-grid" class="grid md:grid-cols-3 gap-8">
+            <!-- Injected by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE: ABOUT -->
+    <section id="page-about" class="page-section">
+      <div class="pt-32 pb-20">
+        <div class="container mx-auto px-6">
+          <div class="text-center mb-12">
+            <h2 class="section-title">About Tuk Art Academy</h2>
+            <p class="section-subtitle">Nurturing creativity and artistic excellence since 2010.</p>
+            <div class="title-underline"></div>
+          </div>
+          
+          <div class="flex flex-col lg:flex-row gap-16 items-center">
+            <div class="lg:w-1/2 relative">
+              <div class="aspect-square rounded-3xl overflow-hidden shadow-xl bg-slate-100">
+                <img src="https://images.unsplash.com/photo-1544928147-79a2dbc1f389?auto=format&fit=crop&q=80&w=800" alt="Art Studio" class="w-full h-full object-cover" loading="lazy" />
+              </div>
+              <div class="absolute -bottom-6 -right-6 bg-white p-6 rounded-2xl shadow-xl max-w-xs hidden md:block">
+                <p class="font-bold text-xl text-slate-800 mb-1">Tariq Umar Khan</p>
+                <p class="text-[#5B8FB9] font-medium text-sm">Founder & Lead Instructor</p>
+              </div>
+            </div>
+            <div class="lg:w-1/2 space-y-6">
+              <h3 class="text-3xl font-bold text-slate-800">The Founder's Journey</h3>
+              <p class="text-slate-600 text-lg leading-relaxed">
+                Founded by renowned artist Tariq Umar Khan, Tuk Art Academy was born from a passion to make high-quality art education accessible. With over two decades of experience in fine arts, Tariq established the academy to serve as a sanctuary for creative minds.
+              </p>
+              <div class="space-y-6 pt-4">
+                <div class="flex gap-4 items-start">
+                  <div class="w-12 h-12 rounded-full bg-[#F0F5F9] flex items-center justify-center flex-shrink-0 text-[#5B8FB9]"><i data-lucide="check-circle" class="w-6 h-6"></i></div>
+                  <div>
+                    <h4 class="font-bold text-slate-800 text-lg">Our Mission</h4>
+                    <p class="text-slate-600 mt-1">To empower individuals of all ages to express themselves through art, providing them with the skills, confidence, and environment to thrive.</p>
+                  </div>
+                </div>
+                <div class="flex gap-4 items-start">
+                  <div class="w-12 h-12 rounded-full bg-[#F0F5F9] flex items-center justify-center flex-shrink-0 text-[#5B8FB9]"><i data-lucide="check-circle" class="w-6 h-6"></i></div>
+                  <div>
+                    <h4 class="font-bold text-slate-800 text-lg">Our Vision</h4>
+                    <p class="text-slate-600 mt-1">To be the premier institute for creative arts, recognized for producing technically skilled and conceptually innovative artists.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE: COURSES -->
+    <section id="page-courses" class="page-section">
+      <div class="pt-32 pb-20 bg-[#FDFBF7]">
+        <div class="container mx-auto px-6">
+          <div class="text-center mb-12">
+            <h2 class="section-title">Our Creative Programs</h2>
+            <p class="section-subtitle">Explore our diverse range of courses designed for all ages and skill levels.</p>
+            <div class="title-underline"></div>
+          </div>
+          
+          <div id="all-courses-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Injected by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE: GALLERY -->
+    <section id="page-gallery" class="page-section">
+      <div class="pt-32 pb-20 min-h-screen">
+        <div class="container mx-auto px-6">
+          <div class="text-center mb-12">
+            <h2 class="section-title">Artwork Gallery</h2>
+            <p class="section-subtitle">A showcase of masterpieces created by our talented students.</p>
+            <div class="title-underline"></div>
+          </div>
+          
+          <!-- Category Filter -->
+          <div id="gallery-filters" class="flex flex-wrap justify-center gap-3 mb-12">
+            <!-- Injected by JS -->
+          </div>
+
+          <!-- Image Grid -->
+          <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Injected by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE: ADMISSIONS -->
+    <section id="page-admissions" class="page-section">
+      <div class="pt-32 pb-20 bg-[#FDFBF7] min-h-screen">
+        <div class="container mx-auto px-6 max-w-2xl">
+          <div class="text-center mb-12">
+            <h2 class="section-title">Admission Form</h2>
+            <p class="section-subtitle">Fill out the details below to secure your spot. We will contact you for confirmation.</p>
+            <div class="title-underline"></div>
+          </div>
+          
+          <div class="bg-white p-8 md:p-10 rounded-3xl shadow-xl border border-slate-100">
+            <!-- Success Message (Hidden by default) -->
+            <div id="form-success" class="hidden text-center py-10">
+              <div class="w-20 h-20 bg-green-100 text-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i data-lucide="check-circle" class="w-10 h-10"></i>
+              </div>
+              <h3 class="text-2xl font-bold mb-2 text-slate-800">Application Received!</h3>
+              <p class="text-slate-600">Thank you for applying. Our team will contact you shortly.</p>
+              <button type="button" onclick="resetForm()" class="mt-8 text-[#5B8FB9] font-medium hover:underline">Submit another application</button>
+            </div>
+
+            <!-- Form -->
+            <form id="admission-form" class="space-y-6">
+              <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2">Student Full Name *</label>
+                <input required type="text" id="studentName" placeholder="John Doe" class="w-full p-4 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none focus:ring-2 focus:ring-[#5B8FB9]/30 transition-all" />
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label class="block text-sm font-bold text-slate-700 mb-2">Age *</label>
+                  <input required type="number" id="age" min="5" placeholder="e.g. 14" class="w-full p-4 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none focus:ring-2 focus:ring-[#5B8FB9]/30 transition-all" />
+                </div>
+                <div>
+                  <label class="block text-sm font-bold text-slate-700 mb-2">Phone Number *</label>
+                  <input required type="tel" id="phone" placeholder="03XX XXXXXXX" class="w-full p-4 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none focus:ring-2 focus:ring-[#5B8FB9]/30 transition-all" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2">Select Program *</label>
+                <select required id="course" class="w-full p-4 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none focus:ring-2 focus:ring-[#5B8FB9]/30 transition-all text-slate-700">
+                  <option value="" disabled selected>-- Select a Course --</option>
+                  <!-- Injected by JS -->
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2">Additional Message (Optional)</label>
+                <textarea rows="4" id="message" placeholder="Any specific requirements?" class="w-full p-4 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none focus:ring-2 focus:ring-[#5B8FB9]/30 transition-all resize-none"></textarea>
+              </div>
+              
+              <button type="submit" id="submit-btn" class="btn-primary w-full py-4 text-lg">
+                <i data-lucide="send" class="w-5 h-5"></i> Submit Application
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE: CONTACT -->
+    <section id="page-contact" class="page-section">
+      <div class="pt-32 pb-20 bg-white">
+        <div class="container mx-auto px-6">
+          <div class="text-center mb-12">
+            <h2 class="section-title">Contact Us</h2>
+            <p class="section-subtitle">Have questions? We'd love to hear from you.</p>
+            <div class="title-underline"></div>
+          </div>
+          
+          <div class="grid lg:grid-cols-2 gap-12">
+            <div class="space-y-8">
+              <div class="grid sm:grid-cols-2 gap-6">
+                <div class="bg-[#FDFBF7] p-6 rounded-2xl border border-slate-100 flex flex-col gap-3">
+                  <div class="w-12 h-12 bg-blue-50 text-[#5B8FB9] rounded-xl flex items-center justify-center"><i data-lucide="phone" class="w-6 h-6"></i></div>
+                  <h4 class="font-bold text-lg">Call Us</h4>
+                  <p class="text-slate-600 text-sm">+92 300 1234567<br/>Mon-Sat: 10AM - 6PM</p>
+                </div>
+                <div class="bg-[#FDFBF7] p-6 rounded-2xl border border-slate-100 flex flex-col gap-3">
+                  <div class="w-12 h-12 bg-blue-50 text-[#5B8FB9] rounded-xl flex items-center justify-center"><i data-lucide="mail" class="w-6 h-6"></i></div>
+                  <h4 class="font-bold text-lg">Email</h4>
+                  <p class="text-slate-600 text-sm">info@tukartacademy.com<br/>Support: 24/7</p>
+                </div>
+              </div>
+              
+              <div class="w-full h-80 rounded-3xl overflow-hidden shadow-md border border-slate-100 relative bg-slate-100">
+                <iframe 
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d111059.39082352194!2d71.60309990520448!3d29.389270830467882!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x393b90c4cecb2e33%3A0x6a382c2b3e839e!2sBahawalpur%2C%20Punjab%2C%20Pakistan!5e0!3m2!1sen!2s!4v1700000000000!5m2!1sen!2s" 
+                  width="100%" height="100%" style="border: 0;" allowfullscreen="" loading="lazy" 
+                  referrerpolicy="no-referrer-when-downgrade"
+                  class="absolute inset-0 grayscale hover:grayscale-0 transition-all duration-500">
+                </iframe>
+              </div>
+            </div>
+
+            <div class="bg-[#FDFBF7] p-8 md:p-10 rounded-3xl border border-slate-100 h-fit">
+              <h3 class="text-2xl font-bold mb-6 text-slate-800">Send us a Message</h3>
+              <form class="space-y-4" onsubmit="event.preventDefault(); alert('Message sent!');">
+                <input type="text" placeholder="Your Name" class="w-full p-4 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-[#5B8FB9]/30 bg-white" />
+                <input type="email" placeholder="Your Email Address" class="w-full p-4
